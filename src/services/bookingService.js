@@ -7,6 +7,7 @@ import { calculateRefund } from '../domain/refundPolicy.js';
 import { DomainError } from '../domain/errors.js';
 import { systemClock } from '../lib/clock.js';
 import { BOOKING_HOLD_MS } from '../lib/durations.js';
+import { signTicketToken } from '../lib/ticketToken.js';
 import { createSeatService } from './seatService.js';
 import { createWaitlistService } from './waitlistService.js';
 
@@ -32,7 +33,12 @@ function asDate(value) {
 export function createBookingService(
   repository,
   paymentGateway,
-  { clock = systemClock, seatService, waitlistService } = {},
+  {
+    clock = systemClock,
+    seatService,
+    waitlistService,
+    ticketTokenSecret = process.env.TICKET_TOKEN_SECRET,
+  } = {},
 ) {
   const seats = seatService ?? createSeatService(repository);
   const waitlist = waitlistService ?? createWaitlistService(repository, { clock });
@@ -214,6 +220,18 @@ export function createBookingService(
     async getBooking(reference, userId) {
       const booking = await ownedBooking(reference, userId, 'read');
       return bookingDetails(booking);
+    },
+
+    async createTicketToken(reference, userId) {
+      const booking = await ownedBooking(reference, userId, 'read');
+      if (booking.status !== BOOKING_STATES.PAID) {
+        throw new DomainError('INVALID_STATE', 'Only paid bookings have a valid ticket code');
+      }
+      return {
+        token: signTicketToken(booking.reference, ticketTokenSecret, {
+          now: asDate(clock.now()).getTime(),
+        }),
+      };
     },
 
     async listMyBookings(userId) {

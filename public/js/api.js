@@ -93,6 +93,17 @@ export function getMyBooking(reference) {
   return request(`/api/bookings/${encodeURIComponent(reference)}`);
 }
 
+export function getTicketToken(reference) {
+  return request(`/api/bookings/${encodeURIComponent(reference)}/ticket-token`);
+}
+
+export function checkInTicket(code, eventId) {
+  return request('/api/checkin', {
+    method: 'POST',
+    body: { code, eventId },
+  });
+}
+
 export function cancelBooking(reference) {
   return request(`/api/bookings/${encodeURIComponent(reference)}/cancel`, {
     method: 'POST',

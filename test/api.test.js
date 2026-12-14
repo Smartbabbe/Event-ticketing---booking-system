@@ -7,6 +7,7 @@ import { signToken } from '../src/lib/token.js';
 let server;
 let base;
 const TOKEN_SECRET = 'test-only-secret-that-is-long-enough-123456';
+const TICKET_TOKEN_SECRET = 'test-only-ticket-secret-that-is-different-123456';
 const paymentCalls = [];
 const paymentGateway = {
   async charge(request) {
@@ -52,6 +53,7 @@ describe('Build 7 and 8 authenticated API', () => {
       repository: createMemoryRepository(),
       paymentGateway,
       tokenSecret: TOKEN_SECRET,
+      ticketTokenSecret: TICKET_TOKEN_SECRET,
     });
     server = createApp({ router });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

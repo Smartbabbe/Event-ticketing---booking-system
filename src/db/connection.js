@@ -30,6 +30,7 @@ export function openDatabase(
       'ALTER TABLE bookings ADD COLUMN refund_cents INTEGER CHECK (refund_cents IS NULL OR (typeof(refund_cents) = \'integer\' AND refund_cents >= 0))',
     ],
     ['refunded_at', 'ALTER TABLE bookings ADD COLUMN refunded_at TEXT'],
+    ['checked_in_at', 'ALTER TABLE bookings ADD COLUMN checked_in_at TEXT'],
   ];
   for (const [column, statement] of migrations) {
     if (!bookingColumns.has(column)) database.exec(statement);

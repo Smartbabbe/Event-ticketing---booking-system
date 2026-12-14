@@ -106,6 +106,7 @@ test('opening a Build 7 database adds Build 8 booking columns without replacing 
     assert.ok(columns.includes('cancel_reason'));
     assert.ok(columns.includes('refund_cents'));
     assert.ok(columns.includes('refunded_at'));
+    assert.ok(columns.includes('checked_in_at'));
   } finally {
     repository?.close();
     database?.close();

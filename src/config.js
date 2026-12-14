@@ -21,5 +21,16 @@ export function readConfig(env = process.env) {
     throw new Error('TOKEN_SECRET must be set to a value of at least 32 bytes');
   }
 
-  return { port, databasePath, tokenSecret };
+  const ticketTokenSecret = env.TICKET_TOKEN_SECRET;
+  if (
+    typeof ticketTokenSecret !== 'string'
+    || Buffer.byteLength(ticketTokenSecret, 'utf8') < 32
+  ) {
+    throw new Error('TICKET_TOKEN_SECRET must be set to a value of at least 32 bytes');
+  }
+  if (ticketTokenSecret === tokenSecret) {
+    throw new Error('TICKET_TOKEN_SECRET must be different from TOKEN_SECRET');
+  }
+
+  return { port, databasePath, tokenSecret, ticketTokenSecret };
 }

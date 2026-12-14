@@ -8,6 +8,7 @@ import { requireRole } from './guards.js';
 import { registerAuthRoutes } from '../routes/auth.js';
 import { createSeatService } from '../services/seatService.js';
 import { createWaitlistService } from '../services/waitlistService.js';
+import { createCheckinService } from '../services/checkinService.js';
 import { systemClock } from '../lib/clock.js';
 
 function parseSearchQuery(query) {
@@ -34,6 +35,7 @@ export function createApiRouter({
   repository = createMemoryRepository(),
   paymentGateway = mockPaymentGateway,
   tokenSecret = process.env.TOKEN_SECRET,
+  ticketTokenSecret = process.env.TICKET_TOKEN_SECRET,
   clock = systemClock,
 } = {}) {
   const router = createRouter();
@@ -44,7 +46,9 @@ export function createApiRouter({
     clock,
     seatService: seats,
     waitlistService: waitlist,
+    ticketTokenSecret,
   });
+  const checkin = createCheckinService(repository, { ticketTokenSecret, clock });
   const auth = createAuthService(repository, tokenSecret);
 
   registerAuthRoutes(router, { authService: auth, tokenSecret });
@@ -72,6 +76,10 @@ export function createApiRouter({
     const attendee = requireRole(headers, 'attendee', tokenSecret);
     return bookings.getBooking(params.reference, attendee.id);
   });
+  router.add('GET', '/api/bookings/:reference/ticket-token', ({ headers, params }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return bookings.createTicketToken(params.reference, attendee.id);
+  });
   router.add('GET', '/api/bookings/:reference/refund-preview', ({ headers, params }) => {
     const attendee = requireRole(headers, 'attendee', tokenSecret);
     return bookings.previewCancellation(params.reference, attendee.id);
@@ -95,6 +103,10 @@ export function createApiRouter({
   router.add('POST', '/api/waitlist/:id/accept', ({ headers, params }) => {
     const attendee = requireRole(headers, 'attendee', tokenSecret);
     return waitlist.acceptOffer(params.id, attendee.id);
+  });
+  router.add('POST', '/api/checkin', ({ headers, body }) => {
+    requireRole(headers, 'staff', tokenSecret);
+    return checkin.checkIn(body);
   });
 
   return router;

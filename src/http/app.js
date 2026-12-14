@@ -8,6 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DomainError } from '../domain/errors.js';
 import { createApiRouter } from './apiRoutes.js';
+import { applySecurityHeaders } from './securityHeaders.js';
+import { createRateLimiter } from '../lib/rateLimit.js';
 
 // The public/ folder, found relative to THIS file, so it works no matter
 // which folder you start the server from.
@@ -36,6 +38,9 @@ const STATUS_BY_CODE = {
   EMAIL_TAKEN: 409,
   FORBIDDEN: 403,
   PAYLOAD_TOO_LARGE: 413,
+  RATE_LIMITED: 429,
+  INVALID: 400,
+  DUPLICATE_SCAN: 409,
 };
 
 // Tells the browser what kind of file it is receiving.
@@ -57,16 +62,47 @@ export function defaultRouter(options) {
   return router;
 }
 
-export function createApp({ router = defaultRouter(), publicDir = DEFAULT_PUBLIC_DIR } = {}) {
+export function createApp({
+  router = defaultRouter(),
+  publicDir = DEFAULT_PUBLIC_DIR,
+  rateLimiters,
+} = {}) {
+  const loginLimiter = rateLimiters?.login ?? createRateLimiter({
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  const checkinLimiter = rateLimiters?.checkin ?? createRateLimiter({
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+
   // This function runs once for every request.
   return createServer(async (req, res) => {
+    applySecurityHeaders(res);
     try {
+      const pathname = new URL(
+        `http://localhost${req.url.startsWith('/') ? req.url : '/'}`,
+      ).pathname;
+      const method = req.method === 'HEAD' ? 'GET' : req.method;
+      const ip = req.socket.remoteAddress ?? 'unknown';
+      if (method === 'POST' && pathname === '/api/auth/login') {
+        enforceRateLimit(loginLimiter, ip, res);
+      } else if (method === 'POST' && pathname === '/api/checkin') {
+        enforceRateLimit(checkinLimiter, ip, res);
+      }
       await handle(req, res, router, publicDir);
     } catch (error) {
       // ONE place for errors, so every error response has the same shape.
       sendError(res, error);
     }
   });
+}
+
+function enforceRateLimit(limiter, ip, response) {
+  const result = limiter.consume(ip);
+  if (result.allowed) return;
+  response.setHeader('Retry-After', String(Math.max(1, Math.ceil(result.retryAfterMs / 1000))));
+  throw new DomainError('RATE_LIMITED', 'Too many attempts. Try again later.');
 }
 
 async function handle(req, res, router, publicDir) {

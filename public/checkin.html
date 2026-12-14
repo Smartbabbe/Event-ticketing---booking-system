@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17253f">
+    <title>Ticket check-in | Gather</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/checkin.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Gather home">gather<span>.</span></a>
+      <nav class="header-nav" data-session-nav aria-label="Account navigation"></nav>
+    </header>
+    <main class="account-page">
+      <section class="checkin-panel" aria-labelledby="checkin-title">
+        <p class="eyebrow">Door staff</p>
+        <h1 id="checkin-title">Ticket check-in</h1>
+        <p id="checkin-message" class="message" role="status" aria-live="polite">
+          Enter the event and scan or paste a ticket code.
+        </p>
+        <form id="checkin-form" class="checkin-form">
+          <label for="event-id">Event ID</label>
+          <input id="event-id" name="eventId" autocomplete="off" required>
+          <label for="ticket-code">Ticket code</label>
+          <textarea id="ticket-code" name="code" rows="4" autocomplete="off" required></textarea>
+          <div class="checkin-actions">
+            <button class="button button-primary" type="submit">Check in ticket</button>
+            <button id="camera-button" class="button button-outline" type="button">Scan with camera</button>
+          </div>
+        </form>
+        <video id="camera-preview" class="camera-preview" aria-label="Camera QR preview" hidden></video>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-small" href="/">gather<span>.</span></a>
+      <p>Made for the moments that bring us together.</p>
+    </footer>
+  </body>
+</html>

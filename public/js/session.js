@@ -57,6 +57,9 @@ export function renderSessionNav() {
       ...(session.user.role === 'organizer'
         ? [el('a', { className: 'header-link', href: '/organizer.html' }, 'Organizer')]
         : []),
+      ...(session.user.role === 'staff'
+        ? [el('a', { className: 'header-link', href: '/checkin.html' }, 'Check-in')]
+        : []),
       el('button', {
         className: 'header-link header-button',
         type: 'button',

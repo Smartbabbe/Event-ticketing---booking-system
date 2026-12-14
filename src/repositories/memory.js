@@ -108,6 +108,15 @@ export function createMemoryRepository() {
       return true;
     },
 
+    async markBookingCheckedIn(reference, eventId, checkedInAt) {
+      const id = bookingIdsByReference.get(reference);
+      const booking = id === undefined ? null : bookings.get(id);
+      if (!booking || booking.eventId !== eventId || booking.status !== 'paid') return false;
+      booking.status = 'checked_in';
+      booking.checkedInAt = checkedInAt;
+      return true;
+    },
+
     async listPendingBookings() {
       return Array.from(bookings.values())
         .filter((booking) => booking.status === 'pending')

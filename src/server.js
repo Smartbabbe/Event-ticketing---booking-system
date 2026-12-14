@@ -9,9 +9,11 @@ import { createMaintenanceJob } from './jobs/maintenance.js';
 import { MAINTENANCE_INTERVAL_MS } from './lib/durations.js';
 import { systemClock } from './lib/clock.js';
 
-const { port, databasePath, tokenSecret } = readConfig();
+const { port, databasePath, tokenSecret, ticketTokenSecret } = readConfig();
 const repository = createSqliteRepository(databasePath);
-const server = createApp({ router: defaultRouter({ repository, tokenSecret, clock: systemClock }) });
+const server = createApp({
+  router: defaultRouter({ repository, tokenSecret, ticketTokenSecret, clock: systemClock }),
+});
 const maintenance = createMaintenanceJob({ repository, clock: systemClock });
 const runMaintenance = () => {
   maintenance.run().catch((error) => console.error('Maintenance job failed:', error));

@@ -51,6 +51,7 @@ function mapBooking(row) {
   if (row.paid_at !== null) booking.paidAt = row.paid_at;
   if (row.cancelled_at !== null) booking.cancelledAt = row.cancelled_at;
   if (row.refunded_at !== null) booking.refundedAt = row.refunded_at;
+  if (row.checked_in_at !== null) booking.checkedInAt = row.checked_in_at;
   return booking;
 }
 
@@ -130,9 +131,9 @@ export function createSqliteRepository(databasePath = process.env.DATABASE_PATH)
       INSERT INTO bookings (
         id, reference, user_id, event_id, tier_id, quantity, amount_cents,
         status, created_at, paid_at, cancelled_at, expires_at, cancel_reason,
-        refund_cents, refunded_at
+        refund_cents, refunded_at, checked_in_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         reference = excluded.reference,
         user_id = excluded.user_id,
@@ -147,7 +148,8 @@ export function createSqliteRepository(databasePath = process.env.DATABASE_PATH)
         expires_at = excluded.expires_at,
         cancel_reason = excluded.cancel_reason,
         refund_cents = excluded.refund_cents,
-        refunded_at = excluded.refunded_at
+        refunded_at = excluded.refunded_at,
+        checked_in_at = excluded.checked_in_at
     `).run(
       booking.id,
       booking.reference,
@@ -164,6 +166,7 @@ export function createSqliteRepository(databasePath = process.env.DATABASE_PATH)
       booking.cancelReason ?? null,
       booking.refundCents ?? null,
       booking.refundedAt ?? null,
+      booking.checkedInAt ?? null,
     );
     return { ...booking };
   }
@@ -330,6 +333,15 @@ export function createSqliteRepository(databasePath = process.env.DATABASE_PATH)
         reference,
         expectedStatus,
       );
+      return result.changes === 1;
+    },
+
+    async markBookingCheckedIn(reference, eventId, checkedInAt) {
+      const result = database.prepare(`
+        UPDATE bookings
+        SET status = 'checked_in', checked_in_at = ?
+        WHERE reference = ? AND event_id = ? AND status = 'paid'
+      `).run(checkedInAt, reference, eventId);
       return result.changes === 1;
     },
 

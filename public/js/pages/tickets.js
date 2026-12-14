@@ -2,12 +2,14 @@ import {
   acceptWaitlistOffer,
   cancelBooking,
   getRefundPreview,
+  getTicketToken,
   listMyBookings,
   listMyWaitlistOffers,
   pay,
 } from '../api.js';
 import { el, formatDate, formatMoney } from '../ui.js';
 import { getSession, renderSessionNav } from '../session.js';
+import { drawQr } from '../qr.js';
 
 const message = document.querySelector('#tickets-message');
 const ticketList = document.querySelector('#ticket-list');
@@ -15,7 +17,7 @@ const offerMessage = document.querySelector('#offers-message');
 const offerList = document.querySelector('#offer-list');
 let countdownTimers = [];
 
-function ticketCard(booking) {
+async function ticketCard(booking) {
   const eventTitle = booking.event?.title ?? 'Event details unavailable';
   const details = [
     el('p', { className: 'event-venue' }, `${booking.event?.city ?? ''} · ${booking.tierName ?? 'Ticket tier'}`),
@@ -35,6 +37,23 @@ function ticketCard(booking) {
     el('h2', {}, eventTitle),
     ...details,
   ]);
+  if (booking.status === 'paid') {
+    const qrRegion = el('section', {
+      className: 'ticket-qr',
+      'aria-label': 'Ticket QR code',
+    });
+    const qrMessage = el('p', { className: 'message', role: 'status', 'aria-live': 'polite' }, 'Loading ticket code…');
+    qrRegion.append(qrMessage);
+    card.append(qrRegion);
+    try {
+      const { token } = await getTicketToken(booking.reference);
+      drawQr(qrRegion, token);
+      qrMessage.textContent = 'Show this QR code to staff at the event.';
+      qrRegion.append(qrMessage);
+    } catch (error) {
+      qrMessage.textContent = error.message || 'The ticket QR code could not be loaded.';
+    }
+  }
   const canCancel = booking.status === 'pending' || booking.status === 'paid';
   if (canCancel) {
     const actions = el('div', { className: 'ticket-actions' });
@@ -172,7 +191,7 @@ async function loadTickets() {
     message.textContent = bookings.length
       ? `${bookings.length} ${bookings.length === 1 ? 'booking' : 'bookings'}`
       : 'You do not have any bookings yet.';
-    ticketList.replaceChildren(...bookings.map(ticketCard));
+    ticketList.replaceChildren(...await Promise.all(bookings.map(ticketCard)));
   } catch (error) {
     message.textContent = error.message || 'Your tickets could not be loaded.';
     if (error.code === 'UNAUTHENTICATED') {
