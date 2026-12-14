@@ -99,6 +99,27 @@ export function cancelBooking(reference) {
   });
 }
 
+export function getRefundPreview(reference) {
+  return request(`/api/bookings/${encodeURIComponent(reference)}/refund-preview`);
+}
+
+export function joinWaitlist(tierId, quantity = 1) {
+  return request('/api/waitlist', {
+    method: 'POST',
+    body: { tierId, quantity },
+  });
+}
+
+export function listMyWaitlistOffers() {
+  return request('/api/waitlist/offers');
+}
+
+export function acceptWaitlistOffer(id) {
+  return request(`/api/waitlist/${encodeURIComponent(id)}/accept`, {
+    method: 'POST',
+  });
+}
+
 export function createEvent(input) {
   return request('/api/events', { method: 'POST', body: input });
 }

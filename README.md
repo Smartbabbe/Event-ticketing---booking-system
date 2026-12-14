@@ -188,3 +188,16 @@ organizer or staff role. Protected API calls use
 
 See [docs/api-examples.md](docs/api-examples.md) for signup, login, event,
 booking and payment examples.
+
+## Build 8: refunds, waitlists and expiry
+
+Paid-booking cancellations use a whole-cent refund policy: 100% at least seven
+days before the event, 50% at least two days before, and no refund closer to
+the start. Waitlist offers and unpaid booking holds each last ten minutes.
+`npm start` checks for expired holds and offers every minute; the maintenance
+job can also be called directly by tests.
+
+The attendee tickets page previews refunds before confirming a cancellation,
+and shows active waitlist offers with a countdown. See
+[docs/api-examples.md](docs/api-examples.md) for the waitlist and cancellation
+calls.

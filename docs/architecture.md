@@ -26,8 +26,10 @@ Today: routes and rules exist. Services and repositories arrive in Build 4, the 
 erDiagram
   USERS ||--o{ EVENTS : organizes
   USERS ||--o{ BOOKINGS : makes
+  USERS ||--o{ WAITLIST_ENTRIES : joins
   EVENTS ||--o{ TICKET_TIERS : has
   TICKET_TIERS ||--o{ BOOKINGS : "is booked in"
+  TICKET_TIERS ||--o{ WAITLIST_ENTRIES : queues
 
   USERS {
     string id PK
@@ -62,6 +64,17 @@ erDiagram
     int amountCents
     string status
     string createdAt
+    string expiresAt
+    int refundCents
+  }
+  WAITLIST_ENTRIES {
+    string id PK
+    string tierId FK
+    string userId FK
+    int quantity
+    string status "waiting, offered, accepted or expired"
+    string createdAt
+    string offerExpiresAt
   }
 ```
 

@@ -13,6 +13,9 @@ const paymentGateway = {
     paymentCalls.push(request);
     return request.decline ? { status: 'declined' } : { status: 'success' };
   },
+  async refund({ amountCents }) {
+    return { status: 'success', amountCents };
+  },
 };
 
 async function request(path, { method = 'GET', token, authorization, body } = {}) {
@@ -42,7 +45,7 @@ async function signup(email, role) {
   return json(response);
 }
 
-describe('Build 7 authenticated API', () => {
+describe('Build 7 and 8 authenticated API', () => {
   before(async () => {
     paymentCalls.length = 0;
     const router = defaultRouter({
@@ -162,7 +165,7 @@ describe('Build 7 authenticated API', () => {
         title: 'Lagos Tech Meetup',
         city: 'Lagos',
         venue: 'Landmark Centre',
-        startsAt: '2027-03-20T18:00:00Z',
+        startsAt: '2099-03-20T18:00:00Z',
       },
     });
     const event = await json(eventResponse);
@@ -250,11 +253,24 @@ describe('Build 7 authenticated API', () => {
       body: {},
     });
     assert.equal((await json(paid)).status, 'paid');
+    const refundPreview = await request(
+      `/api/bookings/${booking.reference}/refund-preview`,
+      { token: attendee.token },
+    );
+    assert.equal((await json(refundPreview)).refundCents, 1000000);
     const paidCancel = await request(`/api/bookings/${booking.reference}/cancel`, {
       method: 'POST',
       token: attendee.token,
     });
-    assert.equal(paidCancel.status, 409);
+    assert.equal(paidCancel.status, 200);
+    const refunded = await json(paidCancel);
+    assert.equal(refunded.status, 'refunded');
+    assert.equal(refunded.refundCents, 1000000);
+    const recordedRefund = await request(
+      `/api/bookings/${booking.reference}/refund-preview`,
+      { token: attendee.token },
+    );
+    assert.equal((await json(recordedRefund)).refundCents, 1000000);
 
     const secondBooking = await request('/api/bookings', {
       method: 'POST',
@@ -266,6 +282,48 @@ describe('Build 7 authenticated API', () => {
       token: attendee.token,
     });
     assert.equal((await json(cancelled)).status, 'cancelled');
+
+    const notSoldOut = await request('/api/waitlist', {
+      method: 'POST',
+      token: anotherAttendee.token,
+      body: { tierId: tier.id, quantity: 1 },
+    });
+    assert.equal(notSoldOut.status, 409);
+    assert.equal((await json(notSoldOut)).error.code, 'NOT_SOLD_OUT');
+
+    const soldOutBooking = await request('/api/bookings', {
+      method: 'POST',
+      token: attendee.token,
+      body: { tierId: tier.id, quantity: 3 },
+    }).then(json);
+    const joined = await request('/api/waitlist', {
+      method: 'POST',
+      token: anotherAttendee.token,
+      body: { tierId: tier.id, quantity: 1 },
+    });
+    const waitlistEntry = await json(joined);
+    assert.equal(joined.status, 200);
+    assert.equal(waitlistEntry.position, 1);
+    const duplicateJoin = await request('/api/waitlist', {
+      method: 'POST',
+      token: anotherAttendee.token,
+      body: { tierId: tier.id, quantity: 1 },
+    });
+    assert.equal((await json(duplicateJoin)).error.code, 'ALREADY_ON_WAITLIST');
+
+    const released = await request(`/api/bookings/${soldOutBooking.reference}/cancel`, {
+      method: 'POST',
+      token: attendee.token,
+    });
+    assert.equal(released.status, 200);
+    const offers = await request('/api/waitlist/offers', { token: anotherAttendee.token });
+    const [offer] = await json(offers);
+    assert.equal(offer.id, waitlistEntry.id);
+    const acceptedOffer = await request(`/api/waitlist/${offer.id}/accept`, {
+      method: 'POST',
+      token: anotherAttendee.token,
+    });
+    assert.equal((await json(acceptedOffer)).status, 'pending');
   });
 
   test('rejects invalid search input without requiring authentication', async () => {

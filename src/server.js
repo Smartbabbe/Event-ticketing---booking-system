@@ -5,12 +5,25 @@
 import { createApp, defaultRouter } from './http/app.js';
 import { readConfig } from './config.js';
 import { createSqliteRepository } from './repositories/sqlite.js';
+import { createMaintenanceJob } from './jobs/maintenance.js';
+import { MAINTENANCE_INTERVAL_MS } from './lib/durations.js';
+import { systemClock } from './lib/clock.js';
 
 const { port, databasePath, tokenSecret } = readConfig();
 const repository = createSqliteRepository(databasePath);
-const server = createApp({ router: defaultRouter({ repository, tokenSecret }) });
+const server = createApp({ router: defaultRouter({ repository, tokenSecret, clock: systemClock }) });
+const maintenance = createMaintenanceJob({ repository, clock: systemClock });
+const runMaintenance = () => {
+  maintenance.run().catch((error) => console.error('Maintenance job failed:', error));
+};
+const maintenanceTimer = setInterval(runMaintenance, MAINTENANCE_INTERVAL_MS);
+maintenanceTimer.unref();
+runMaintenance();
 
-server.on('close', () => repository.close());
+server.on('close', () => {
+  clearInterval(maintenanceTimer);
+  repository.close();
+});
 server.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });

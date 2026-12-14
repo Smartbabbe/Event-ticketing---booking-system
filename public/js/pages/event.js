@@ -1,4 +1,4 @@
-import { createBooking, getEvent, pay } from '../api.js';
+import { createBooking, getEvent, joinWaitlist, pay } from '../api.js';
 import { el, formatDate, formatMoney } from '../ui.js';
 import { getSession, renderSessionNav } from '../session.js';
 
@@ -42,6 +42,35 @@ function makeTierCard(event, tier) {
     type: 'submit',
     disabled: soldOut,
   }, soldOut ? 'Sold out' : 'Choose tickets');
+  const waitlistButton = soldOut ? el('button', {
+    className: 'button button-outline',
+    type: 'button',
+    onclick: async () => {
+      error.className = 'form-error';
+      error.textContent = '';
+      const session = getSession();
+      if (!session) {
+        error.replaceChildren(
+          'Sign in as an attendee to join the waitlist. ',
+          el('a', { href: `/login.html?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}` }, 'Sign in'),
+        );
+        return;
+      }
+      if (session.user.role !== 'attendee') {
+        error.textContent = 'Only attendee accounts can join the waitlist.';
+        return;
+      }
+      waitlistButton.disabled = true;
+      try {
+        await joinWaitlist(tier.id, 1);
+        error.className = 'form-success';
+        error.textContent = 'You joined the waitlist for one ticket.';
+      } catch (reason) {
+        error.textContent = reason.message || 'You could not join the waitlist.';
+        waitlistButton.disabled = false;
+      }
+    },
+  }, 'Join waitlist') : null;
   const form = el('form', {
     className: 'tier-booking-form',
     onsubmit: async (submitEvent) => {
@@ -82,6 +111,7 @@ function makeTierCard(event, tier) {
       quantity,
     ]),
     button,
+    waitlistButton,
     error,
   ]);
 

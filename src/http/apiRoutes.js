@@ -6,6 +6,9 @@ import { mockPaymentGateway } from '../lib/mockPaymentGateway.js';
 import { createAuthService } from '../services/authService.js';
 import { requireRole } from './guards.js';
 import { registerAuthRoutes } from '../routes/auth.js';
+import { createSeatService } from '../services/seatService.js';
+import { createWaitlistService } from '../services/waitlistService.js';
+import { systemClock } from '../lib/clock.js';
 
 function parseSearchQuery(query) {
   const maxPrice = query.get('maxPriceCents');
@@ -31,10 +34,17 @@ export function createApiRouter({
   repository = createMemoryRepository(),
   paymentGateway = mockPaymentGateway,
   tokenSecret = process.env.TOKEN_SECRET,
+  clock = systemClock,
 } = {}) {
   const router = createRouter();
   const events = createEventService(repository);
-  const bookings = createBookingService(repository, paymentGateway);
+  const seats = createSeatService(repository);
+  const waitlist = createWaitlistService(repository, { clock });
+  const bookings = createBookingService(repository, paymentGateway, {
+    clock,
+    seatService: seats,
+    waitlistService: waitlist,
+  });
   const auth = createAuthService(repository, tokenSecret);
 
   registerAuthRoutes(router, { authService: auth, tokenSecret });
@@ -62,6 +72,10 @@ export function createApiRouter({
     const attendee = requireRole(headers, 'attendee', tokenSecret);
     return bookings.getBooking(params.reference, attendee.id);
   });
+  router.add('GET', '/api/bookings/:reference/refund-preview', ({ headers, params }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return bookings.previewCancellation(params.reference, attendee.id);
+  });
   router.add('POST', '/api/bookings', ({ headers, body }) =>
     bookings.createBooking(body, requireRole(headers, 'attendee', tokenSecret).id));
   router.add('POST', '/api/bookings/:reference/pay', ({ headers, params, body }) =>
@@ -69,6 +83,18 @@ export function createApiRouter({
   router.add('POST', '/api/bookings/:reference/cancel', ({ headers, params }) => {
     const attendee = requireRole(headers, 'attendee', tokenSecret);
     return bookings.cancelBooking(params.reference, attendee.id);
+  });
+  router.add('POST', '/api/waitlist', ({ headers, body }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return waitlist.join(body, attendee.id);
+  });
+  router.add('GET', '/api/waitlist/offers', ({ headers }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return waitlist.listMyOffers(attendee.id);
+  });
+  router.add('POST', '/api/waitlist/:id/accept', ({ headers, params }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return waitlist.acceptOffer(params.id, attendee.id);
   });
 
   return router;
