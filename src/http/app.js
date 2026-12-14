@@ -6,8 +6,8 @@ import { createServer } from 'node:http';
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRouter } from './router.js';
 import { DomainError } from '../domain/errors.js';
+import { createApiRouter } from './apiRoutes.js';
 
 // The public/ folder, found relative to THIS file, so it works no matter
 // which folder you start the server from.
@@ -25,6 +25,9 @@ const STATUS_BY_CODE = {
   NOT_SOLD_OUT: 409,
   INVALID_STATE: 409,
   INVALID_TRANSITION: 409,
+  PAYMENT_DECLINED: 402,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
   PAYLOAD_TOO_LARGE: 413,
 };
 
@@ -41,8 +44,8 @@ const CONTENT_TYPES = {
 };
 
 // The routes the server has today. Build 4 adds the real API routes.
-export function defaultRouter() {
-  const router = createRouter();
+export function defaultRouter(options) {
+  const router = createApiRouter(options);
   router.add('GET', '/health', () => ({ status: 'ok' }));
   return router;
 }
@@ -76,6 +79,7 @@ async function handle(req, res, router, publicDir) {
       params: found.params,
       query: url.searchParams,
       body,
+      headers: req.headers,
     });
     return sendJson(res, 200, result);
   }
