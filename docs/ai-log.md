@@ -23,6 +23,20 @@
 
 - **What was wrong (or "nothing"):** Nothing
 
+- **Rules I was unsure about:**
+1. paid → cancelled and paid → refunded: I read "cancelled" as no money back and "refunded" as money back. Build 8 should confirm this.
+2. Old cancel code: I left inventory.js unchanged, so cancelling twice there still gives INVALID_STATE, not INVALID_TRANSITION. It doesn't use the state machine yet.
+3. Bad JSON on an unknown path: it returns 400, not 404, because the body is checked first.
+4. Services and repositories: they appear in the diagram, but I didn't create them.
+5. Users: you have no user code yet, so those fields are my guess. The diagram also leaves out which events staff are assigned to.
+
+## Build 4: Working REST API
+- **What I asked:** Add an in-memory repository, injected services, mock payment, event and booking API routes, API examples, and tests against the real HTTP server.
+
+- **What came back:** An in-memory repository and services using the existing domain rules, API routes with consistent JSON errors, a mock payment gateway, examples for every endpoint, and API-level tests.
+
+- **What was wrong (or "nothing"):** README.md was not present in the repository, so it could not be reviewed. The first API test pass also exposed that the shared state machine permits paid-to-cancelled transitions for later builds; the Build 4 service now limits cancellation to pending bookings.
+
 
 ## Build 1
 - **What I asked:** 
