@@ -16,10 +16,12 @@
 - **What was wrong (or "nothing"):** Nothing was wrong. The search, filtering, sorting, publishing, validation, and test requirements worked correctly.
 
 
-## Build 3: 
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+## Build 3: Architecture, state machine, server skeleton
+- **What I asked:** Set up the project structure for the next stage: document the architecture, define booking status rules, add a small HTTP server and router, and cover the key behavior with tests.
+
+- **What came back:**  Architecture documentation, booking transition logic, server and routing modules, configuration and a start command, plus tests for the transitions, router, and health endpoint.
+
+- **What was wrong (or "nothing"):** Nothing
 
 
 ## Build 1
