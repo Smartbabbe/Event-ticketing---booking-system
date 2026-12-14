@@ -3,11 +3,83 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Event Ticketing</title>
+    <meta name="theme-color" content="#17253f">
+    <title>Find your next event | Gather</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/home.js"></script>
   </head>
   <body>
-    <!-- A placeholder page, so we can see static files working. The real site comes in Build 6. -->
-    <h1>Event Ticketing</h1>
-    <p>The server is running.</p>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Gather home">gather<span>.</span></a>
+      <span class="header-note">Good nights start here</span>
+      <nav class="header-nav" data-session-nav aria-label="Account navigation">
+        <a class="header-link" href="/login.html">Sign in / Sign up</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Make room for a good time</p>
+        <h1 id="page-title">Find your next<br><span>great experience.</span></h1>
+        <p class="hero-copy">Live music, bright ideas, and nights worth remembering.</p>
+      </section>
+
+      <section class="browse" aria-labelledby="browse-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The good stuff</p>
+            <h2 id="browse-title">Explore events</h2>
+          </div>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+
+        <form id="filters" class="filter-panel">
+          <div class="filter-field filter-search">
+            <label for="search">Search events</label>
+            <input id="search" name="q" type="search" placeholder="Artist, event or venue">
+          </div>
+          <div class="filter-field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" placeholder="Any city">
+          </div>
+          <div class="filter-field">
+            <label for="max-price">Maximum price (₦)</label>
+            <input id="max-price" name="maxPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="Any price">
+          </div>
+          <div class="filter-field">
+            <label for="from-date">From</label>
+            <input id="from-date" name="from" type="date">
+          </div>
+          <div class="filter-field">
+            <label for="to-date">To</label>
+            <input id="to-date" name="to" type="date">
+          </div>
+          <div class="filter-field">
+            <label for="sort-by">Sort by</label>
+            <select id="sort-by" name="sortBy">
+              <option value="date">Soonest</option>
+              <option value="price">Price: low to high</option>
+              <option value="availability">Most seats available</option>
+            </select>
+          </div>
+          <label class="available-toggle" for="only-available">
+            <input id="only-available" name="onlyAvailable" type="checkbox">
+            <span>Only show events with seats</span>
+          </label>
+          <div class="filter-actions">
+            <button class="button button-primary" type="submit">Find events</button>
+            <button class="button button-quiet" type="reset">Clear filters</button>
+          </div>
+        </form>
+
+        <p id="home-message" class="message" role="status" aria-live="polite"></p>
+        <div id="event-list" class="event-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-small" href="/">gather<span>.</span></a>
+      <p>Made for the moments that bring us together.</p>
+    </footer>
   </body>
 </html>
