@@ -19,6 +19,23 @@ function requireRecord(value, field) {
 }
 
 export function createBookingService(repository, paymentGateway) {
+  async function bookingDetails(booking) {
+    const [event, tier] = await Promise.all([
+      repository.getEvent(booking.eventId),
+      repository.getTier(booking.tierId),
+    ]);
+    return {
+      ...booking,
+      event: event ? {
+        id: event.id,
+        title: event.title,
+        city: event.city,
+        startsAt: event.startsAt,
+      } : null,
+      tierName: tier?.name ?? null,
+    };
+  }
+
   return {
     async createBooking(input, userId) {
       requireRecord(input, 'booking');
@@ -75,9 +92,29 @@ export function createBookingService(repository, paymentGateway) {
       return repository.saveBooking(booking);
     },
 
-    async cancelBooking(reference) {
+    async getBooking(reference, userId) {
+      const callerId = requireUserId(userId);
       const booking = await repository.getBookingByReference(reference.trim().toUpperCase());
       if (!booking) throw new DomainError('NOT_FOUND', `No booking with reference ${reference}`);
+      if (booking.userId !== callerId) {
+        throw new DomainError('FORBIDDEN', 'Only the attendee who made this booking can read it');
+      }
+      return bookingDetails(booking);
+    },
+
+    async listMyBookings(userId) {
+      const callerId = requireUserId(userId);
+      const bookings = await repository.listBookingsByUser(callerId);
+      return Promise.all(bookings.map(bookingDetails));
+    },
+
+    async cancelBooking(reference, userId) {
+      const callerId = requireUserId(userId);
+      const booking = await repository.getBookingByReference(reference.trim().toUpperCase());
+      if (!booking) throw new DomainError('NOT_FOUND', `No booking with reference ${reference}`);
+      if (booking.userId !== callerId) {
+        throw new DomainError('FORBIDDEN', 'Only the attendee who made this booking can cancel it');
+      }
       if (booking.status !== BOOKING_STATES.PENDING) {
         throw new DomainError('INVALID_TRANSITION', 'Only unpaid bookings can be cancelled');
       }

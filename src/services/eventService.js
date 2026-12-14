@@ -14,6 +14,15 @@ function requireRecord(value, field) {
   }
 }
 
+function requireOwner(event, organizerId) {
+  if (typeof organizerId !== 'string' || organizerId.trim() === '') {
+    throw new DomainError('VALIDATION', 'organizerId must be a non-empty string');
+  }
+  if (event.organizerId !== organizerId.trim()) {
+    throw new DomainError('FORBIDDEN', 'Only the event organizer can change this event');
+  }
+}
+
 function buildDomainStore(event, tiers) {
   const store = createStore();
   const domainEvent = { ...event, tiers: tiers.map((tier) => ({ ...tier })) };
@@ -26,29 +35,43 @@ export function createEventService(repository) {
   return {
     async createEvent(input, organizerId) {
       requireRecord(input, 'event');
+      if (typeof organizerId !== 'string' || organizerId.trim() === '') {
+        throw new DomainError('VALIDATION', 'organizerId must be a non-empty string');
+      }
       const store = createStore();
       const event = createDomainEvent(store, input);
       event.organizerId = organizerId;
       return repository.createEvent(event);
     },
 
-    async addTier(eventId, input) {
+    async addTier(eventId, input, organizerId) {
       requireRecord(input, 'tier');
       const event = await repository.getEvent(eventId);
       if (!event) throw new DomainError('NOT_FOUND', `Event not found: ${eventId}`);
+      requireOwner(event, organizerId);
       const tiers = await repository.listTiersByEvent(eventId);
       const { store } = buildDomainStore(event, tiers);
       const tier = addDomainTier(store, eventId, input);
       return repository.saveTier(tier);
     },
 
-    async publishEvent(eventId) {
+    async publishEvent(eventId, organizerId) {
       const event = await repository.getEvent(eventId);
       if (!event) throw new DomainError('NOT_FOUND', `Event not found: ${eventId}`);
+      requireOwner(event, organizerId);
       const tiers = await repository.listTiersByEvent(eventId);
       const { store } = buildDomainStore(event, tiers);
       const published = publishDomainEvent(store, eventId);
       return repository.saveEvent(published);
+    },
+
+    async getPublishedEvent(eventId) {
+      const event = await repository.getEvent(eventId);
+      if (!event || event.status !== 'PUBLISHED') {
+        throw new DomainError('NOT_FOUND', `Event not found: ${eventId}`);
+      }
+      const tiers = await repository.listTiersByEvent(eventId);
+      return { ...event, tiers };
     },
 
     async search(criteria = {}, sortBy = 'date') {

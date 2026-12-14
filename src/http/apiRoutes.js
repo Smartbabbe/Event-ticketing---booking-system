@@ -1,17 +1,11 @@
 import { createRouter } from './router.js';
-import { DomainError } from '../domain/errors.js';
 import { createMemoryRepository } from '../repositories/memory.js';
 import { createBookingService } from '../services/bookingService.js';
 import { createEventService } from '../services/eventService.js';
 import { mockPaymentGateway } from '../lib/mockPaymentGateway.js';
-
-function requireUserId(headers) {
-  const userId = headers['x-user-id'];
-  if (typeof userId !== 'string' || userId.trim() === '') {
-    throw new DomainError('UNAUTHORIZED', 'The x-user-id header is required');
-  }
-  return userId.trim();
-}
+import { createAuthService } from '../services/authService.js';
+import { requireRole } from './guards.js';
+import { registerAuthRoutes } from '../routes/auth.js';
 
 function parseSearchQuery(query) {
   const maxPrice = query.get('maxPriceCents');
@@ -36,33 +30,45 @@ function parseSearchQuery(query) {
 export function createApiRouter({
   repository = createMemoryRepository(),
   paymentGateway = mockPaymentGateway,
+  tokenSecret = process.env.TOKEN_SECRET,
 } = {}) {
   const router = createRouter();
   const events = createEventService(repository);
   const bookings = createBookingService(repository, paymentGateway);
+  const auth = createAuthService(repository, tokenSecret);
+
+  registerAuthRoutes(router, { authService: auth, tokenSecret });
 
   router.add('POST', '/api/events', ({ headers, body }) =>
-    events.createEvent(body, requireUserId(headers)));
+    events.createEvent(body, requireRole(headers, 'organizer', tokenSecret).id));
   router.add('POST', '/api/events/:id/tiers', ({ headers, params, body }) => {
-    requireUserId(headers);
-    return events.addTier(params.id, body);
+    const organizer = requireRole(headers, 'organizer', tokenSecret);
+    return events.addTier(params.id, body, organizer.id);
   });
   router.add('POST', '/api/events/:id/publish', ({ headers, params }) => {
-    requireUserId(headers);
-    return events.publishEvent(params.id);
+    const organizer = requireRole(headers, 'organizer', tokenSecret);
+    return events.publishEvent(params.id, organizer.id);
   });
-  router.add('GET', '/api/events', ({ headers, query }) => {
-    requireUserId(headers);
+  router.add('GET', '/api/events', ({ query }) => {
     const { criteria, sortBy } = parseSearchQuery(query);
     return events.search(criteria, sortBy);
   });
+  router.add('GET', '/api/events/:id', ({ params }) => events.getPublishedEvent(params.id));
+  router.add('GET', '/api/bookings', ({ headers }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return bookings.listMyBookings(attendee.id);
+  });
+  router.add('GET', '/api/bookings/:reference', ({ headers, params }) => {
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return bookings.getBooking(params.reference, attendee.id);
+  });
   router.add('POST', '/api/bookings', ({ headers, body }) =>
-    bookings.createBooking(body, requireUserId(headers)));
+    bookings.createBooking(body, requireRole(headers, 'attendee', tokenSecret).id));
   router.add('POST', '/api/bookings/:reference/pay', ({ headers, params, body }) =>
-    bookings.payBooking(params.reference, requireUserId(headers), body ?? {}));
+    bookings.payBooking(params.reference, requireRole(headers, 'attendee', tokenSecret).id, body ?? {}));
   router.add('POST', '/api/bookings/:reference/cancel', ({ headers, params }) => {
-    requireUserId(headers);
-    return bookings.cancelBooking(params.reference);
+    const attendee = requireRole(headers, 'attendee', tokenSecret);
+    return bookings.cancelBooking(params.reference, attendee.id);
   });
 
   return router;
