@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17253f">
+    <title>Sign in | Gather</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/login.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Gather home">gather<span>.</span></a>
+      <nav class="header-nav" data-session-nav aria-label="Account navigation"></nav>
+    </header>
+    <main class="account-page">
+      <section class="account-card">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Sign in</h1>
+        <form id="login-form" class="account-form">
+          <div class="filter-field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="filter-field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="button button-primary" type="submit">Sign in</button>
+          <p id="login-message" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="account-card">
+        <p class="eyebrow">New to Gather?</p>
+        <h2>Create an account</h2>
+        <form id="signup-form" class="account-form">
+          <div class="filter-field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="filter-field">
+            <label for="signup-password">Password (at least 8 characters)</label>
+            <input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          </div>
+          <div class="filter-field">
+            <label for="signup-role">Account type</label>
+            <select id="signup-role" name="role">
+              <option value="attendee">Attendee</option>
+              <option value="organizer">Organizer</option>
+              <option value="staff">Staff</option>
+            </select>
+          </div>
+          <button class="button button-primary" type="submit">Create account</button>
+          <p id="signup-message" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-small" href="/">gather<span>.</span></a>
+      <p>Made for the moments that bring us together.</p>
+    </footer>
+  </body>
+</html>

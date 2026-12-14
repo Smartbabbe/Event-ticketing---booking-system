@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17253f">
+    <title>My tickets | Gather</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/tickets.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Gather home">gather<span>.</span></a>
+      <nav class="header-nav" data-session-nav aria-label="Account navigation"></nav>
+    </header>
+    <main class="account-page">
+      <section class="ticket-dashboard" aria-labelledby="tickets-title">
+        <p class="eyebrow">Your plans</p>
+        <h1 id="tickets-title">My tickets</h1>
+        <p id="tickets-message" class="message" role="status" aria-live="polite">Loading your tickets…</p>
+        <div id="ticket-list" class="ticket-list"></div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-small" href="/">gather<span>.</span></a>
+      <p>Made for the moments that bring us together.</p>
+    </footer>
+  </body>
+</html>
