@@ -104,3 +104,17 @@
 - Docs and examples: README.md, ai-log.md, api-examples.md.
 - Tests/demo: api.test.js, auth.test.js, mockApi.test.js, oversell.test.js,
 sqliteRepository.test.js, oversell-demo.js.
+
+## Build 8: Refunds, waitlist, expiry
+- **What I asked:** Add an injectable clock, the refund thresholds, paid-booking refunds with compare-and-set cancellation, persistent waitlist offers that hold seats, an expiry job for unpaid bookings, and attendee UI for cancellation previews and timed offers.
+- **What came back:** A pure refund policy, configurable test clock, SQLite and in-memory compare-and-set/offer handling, ten-minute waitlist offers and booking holds, a minute maintenance interval, API routes, and attendee pages for refunds and waitlist offers.
+- **What was wrong (or "nothing"):** The first full run found a syntax typo in the in-memory repository and an API test gateway without the new refund method. Both were fixed. A follow-up exposed that the refund-preview endpoint rejected an already-cancelled paid booking; it now returns the stored amount, and the tickets page displays it.
+- **Rules I was unsure about:** The prompt specified a ten-minute offer window after clarification, but did not give an unpaid booking hold duration. I reused the prior Build 6 mock checkout's ten-minute duration.
+- **Validation:** Refund boundaries, simultaneous cancellation, waitlist order/seat holding/expiry, unpaid hold expiry, and SQLite persistence are covered by `node:test`.
+
+- **Files changed:**
+
+- Docs: README.md, ai-log.md, api-examples.md, architecture.md
+- Frontend: styles.css, api.js, event.js, tickets.js, tickets.html
+- Backend: connection.js, schema.sql, refundPolicy.js, apiRoutes.js, app.js, maintenance.js, clock.js, durations.js, mockPaymentGateway.js, memory.js, sqlite.js, server.js, bookingService.js, seatService.js, waitlistService.js
+- Tests: api.test.js, build8Services.test.js, build8Sqlite.test.js, refundPolicy.test.js
