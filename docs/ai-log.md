@@ -35,52 +35,72 @@
 
 - **What came back:** An in-memory repository and services using the existing domain rules, API routes with consistent JSON errors, a mock payment gateway, examples for every endpoint, and API-level tests.
 
-- **What was wrong (or "nothing"):** README.md was not present in the repository, so it could not be reviewed. The first API test pass also exposed that the shared state machine permits paid-to-cancelled transitions for later builds; the Build 4 service now limits cancellation to pending bookings.
+- **What was wrong (or "nothing"):** The first API test pass also exposed that the shared state machine permits paid-to-cancelled transitions for later builds; the Build 4 service now limits cancellation to pending bookings.
 
+- **Files changed**
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- api-examples.md
+- ai-log.md
+- app.js
+- apiRoutes.js
+- mockPaymentGateway.js
+- memory.js
+- bookingService.js
+- eventService.js
+- api.test.js
 
+## Build 5: SQLite and the last ticket
+- **What I asked:** Replace the server's in-memory storage with SQLite, seed it, demonstrate the Build 4 overselling race, then reserve seats atomically and test 50 simultaneous bookings.
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- **What came back:** A constrained SQLite schema and connection, a SQLite repository matching the in-memory interface, persistent server configuration, seed and oversell scripts, and persistence and concurrency tests.
 
+- **What was wrong (or "nothing"):** The Build 4 read/check/save flow lets all concurrent requests create bookings from stale seat counts, while the in-memory sold counter loses updates. The demo reproduced 50/50 accepted requests before the fix and 1/50 afterward, with 49 `SOLD_OUT` responses and one seat sold.
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- **Files changed:**
 
+- schema.sql
+- connection.js
+- sqlite.js
+- seed.js
+- oversell-demo.js
+- oversell.test.js
+- sqliteRepository.test.js
+- config.js
+- server.js
+- package.json
+- ai-log.md
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+## Build 6: Frontend on mock data
+- **What I asked:** Build accessible event browsing and ticket checkout pages in plain HTML, CSS and browser ES modules, with mock API functions, quantity limits, a seat-hold countdown, and a retryable mock decline.
 
+- **What came back:** Responsive event and checkout pages, labeled search and booking controls, a DOM helper that uses text nodes, mock data and API functions, and tests for filtering, booking validation, money formatting, and payment retry.
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- **What was wrong (or "nothing"):** Nothing known; the requested checkout hold length was unspecified, so the mock checkout uses a 10-minute countdown.
 
+- **Files changed for Build 6:**
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- index.html
+- event.html
+- styles.css
+- ui.js
+- mockData.js
+- api.js
+- home.js
+- event.js
+- mockApi.test.js
+- ai-log.md
 
+## Build 7: Login, roles and connected app
+- **What I asked:** Add scrypt password hashing, expiring HS256 bearer tokens, signup/login/current-user routes, server-side role and ownership guards, SQLite user support, and connected attendee and organizer pages.
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- **What came back:** Password and token helpers, authentication services and routes, bearer-token guards, booking ownership checks, a fetch-based frontend API, login, tickets and organizer pages, and real-server authentication tests.
 
+- **What was wrong (or "nothing"):** The Build 7 prompt and acceptance criteria disagreed about the response for another attendee's booking. I followed the clarified choice to return `FORBIDDEN`. The real API has no expiry feature yet (planned for Build 8), so the website no longer presents the mock-only ten-minute countdown as a server-enforced hold.
 
-## Build 1
-- **What I asked:** 
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- **Files touched for Build 7**
+
+- Backend: config.js, server.js, apiRoutes.js, app.js, guards.js, password.js, token.js, memory.js, sqlite.js, auth.js, authService.js, bookingService.js, eventService.js.
+- Frontend: index.html, event.html, login.html, tickets.html, organizer.html, styles.css, api.js, session.js, home.js, event.js, login.js, tickets.js, organizer.js.
+- Docs and examples: README.md, ai-log.md, api-examples.md.
+- Tests/demo: api.test.js, auth.test.js, mockApi.test.js, oversell.test.js,
+sqliteRepository.test.js, oversell-demo.js.
