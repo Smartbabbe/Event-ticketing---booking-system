@@ -2,6 +2,8 @@
 
 Gather is a full-stack event-ticketing application for organizers, attendees, and event staff. Organizers publish events and ticket tiers; attendees browse events, book and cancel tickets, and join waitlists; staff validate tickets at check-in.
 
+## The live link can be viewed - https://gather-eventticketingsystem-production.up.railway.app/
+
 The project focuses on the tricky parts of ticketing: preventing overselling during concurrent bookings, applying consistent refund rules, managing expiring holds and waitlist offers, and accepting each signed ticket only once. Payments are simulated; no real money is processed.
 
 > **Portfolio/demo project, not production-ready.** Public signup creates attendee accounts only; organizer and staff accounts must be provisioned privately. Payments are simulated. A Railway deployment guide is provided, but this project is not configured for real payments or production operations.
