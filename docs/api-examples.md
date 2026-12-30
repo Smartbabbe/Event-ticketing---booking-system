@@ -1,16 +1,17 @@
 # Authenticated API examples
 
 Set `TOKEN_SECRET` to a private random value of at least 32 bytes before running
-`npm start`. Do not commit the value. Signup and login return a bearer token;
-copy it into `ORGANIZER_TOKEN` or `ATTENDEE_TOKEN` for the protected requests.
-The examples use `localhost:3000`.
+`npm start`. Do not commit the value. Public signup creates attendee accounts
+only. Organizer and staff accounts must be provisioned privately with
+`npm run provision-user`; log in with those accounts to get tokens for
+organizer or staff requests. The examples use `localhost:3000`.
 
 ## Sign up
 
 ```sh
 curl -X POST http://localhost:3000/api/auth/signup ^
   -H "Content-Type: application/json" ^
-  -d "{\"email\":\"organizer@example.test\",\"password\":\"<password>\",\"role\":\"organizer\"}"
+  -d "{\"email\":\"attendee@example.test\",\"password\":\"<password>\"}"
 ```
 
 ## Log in

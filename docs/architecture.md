@@ -18,7 +18,7 @@ flowchart TD
 - **Rules** may decide what is allowed; they may not do HTTP, files or database work, or call a higher layer.
 - **Repositories** may save and load data; they may not decide business rules or call services or routes.
 
-Today: routes and rules exist. Services and repositories arrive in Build 4, the database in Build 5.
+The application uses these layers: HTTP routes, application services, domain rules, repositories, and SQLite persistence. An in-memory repository is also available for tests and examples.
 
 ## 2. Data model
 

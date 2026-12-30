@@ -51,8 +51,11 @@ function makeTierCard(event, tier) {
       const session = getSession();
       if (!session) {
         error.replaceChildren(
-          'Sign in as an attendee to join the waitlist. ',
-          el('a', { href: `/login.html?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}` }, 'Sign in'),
+          'Create an attendee account or sign in to join the waitlist. ',
+          el('a', {
+            className: 'text-link',
+            href: `/login.html?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`,
+          }, 'Register or sign in'),
         );
         return;
       }
@@ -86,8 +89,11 @@ function makeTierCard(event, tier) {
       const session = getSession();
       if (!session) {
         error.replaceChildren(
-          'Sign in as an attendee to book. ',
-          el('a', { href: `/login.html?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}` }, 'Sign in'),
+          'Create an attendee account or sign in to book tickets. ',
+          el('a', {
+            className: 'text-link',
+            href: `/login.html?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`,
+          }, 'Register or sign in'),
         );
         return;
       }

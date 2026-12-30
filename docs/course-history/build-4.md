@@ -52,14 +52,14 @@ Criteria: see [Build 2](build-2.md). They must now also pass through the API.
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-4.md, docs/architecture.md and everything in src/.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-4.md, docs/architecture.md and everything in src/.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ```text
 We are building Build 4 of the Event Ticketing capstone, in plain JavaScript
 (ES modules, Node 22.13 or newer, no outside packages). Read README.md,
-docs/user-stories.md, docs/build-4.md, docs/architecture.md and everything in
+docs/course-history/user-stories.md, docs/course-history/build-4.md, docs/architecture.md and everything in
 src/ before you write anything. Follow the layer rules in the architecture doc.
 
 Build a working REST API that keeps its data in memory.

@@ -35,14 +35,14 @@ Criteria: see [Build 4](build-4.md). They must now also pass on the screen.
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-6.md and docs/api-examples.md.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-6.md and docs/api-examples.md.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ```text
 We are building Build 6 of the Event Ticketing capstone: the website, in plain
 HTML, CSS and JavaScript (ES modules in the browser, no framework, no build
-step). Read README.md, docs/user-stories.md, docs/build-6.md and
+step). Read README.md, docs/course-history/user-stories.md, docs/course-history/build-6.md and
 docs/api-examples.md before you write anything.
 
 1. public/index.html: browse events, with search, a city filter, a maximum

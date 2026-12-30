@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { createApp, defaultRouter } from '../src/http/app.js';
 import { createMemoryRepository } from '../src/repositories/memory.js';
 import { signToken } from '../src/lib/token.js';
+import { createAuthService } from '../src/services/authService.js';
 
 let server;
 let base;
+let repository;
 const TOKEN_SECRET = 'test-only-secret-that-is-long-enough-123456';
 const TICKET_TOKEN_SECRET = 'test-only-ticket-secret-that-is-different-123456';
 const paymentCalls = [];
@@ -37,7 +39,9 @@ async function json(response) {
 
 async function signup(email, role) {
   const body = { email, password: 'correct-horse-42' };
-  if (role !== undefined) body.role = role;
+  if (role !== undefined && role !== 'attendee') {
+    return createAuthService(repository, TOKEN_SECRET).signup({ ...body, role });
+  }
   const response = await request('/api/auth/signup', {
     method: 'POST',
     body,
@@ -49,8 +53,9 @@ async function signup(email, role) {
 describe('Build 7 and 8 authenticated API', () => {
   before(async () => {
     paymentCalls.length = 0;
+    repository = createMemoryRepository();
     const router = defaultRouter({
-      repository: createMemoryRepository(),
+      repository,
       paymentGateway,
       tokenSecret: TOKEN_SECRET,
       ticketTokenSecret: TICKET_TOKEN_SECRET,
@@ -80,12 +85,18 @@ describe('Build 7 and 8 authenticated API', () => {
     assert.equal(shortPassword.status, 400);
     assert.equal((await json(shortPassword)).error.code, 'VALIDATION');
 
-    const invalidRole = await request('/api/auth/signup', {
-      method: 'POST',
-      body: { email: 'invalid-role@example.test', password: 'correct-horse-42', role: 'admin' },
-    });
-    assert.equal(invalidRole.status, 400);
-    assert.equal((await json(invalidRole)).error.code, 'VALIDATION');
+    for (const role of ['organizer', 'staff', 'admin']) {
+      const privilegedSignup = await request('/api/auth/signup', {
+        method: 'POST',
+        body: {
+          email: `${role}-signup@example.test`,
+          password: 'correct-horse-42',
+          role,
+        },
+      });
+      assert.equal(privilegedSignup.status, 403);
+      assert.equal((await json(privilegedSignup)).error.code, 'FORBIDDEN');
+    }
 
     const loginResponse = await request('/api/auth/login', {
       method: 'POST',

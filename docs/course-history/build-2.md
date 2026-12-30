@@ -85,14 +85,14 @@
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-2.md and src/domain/.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-2.md and src/domain/.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ```text
 We are building Build 2 of the Event Ticketing capstone, in plain JavaScript
 (ES modules, Node 22.13 or newer, no outside packages). Read README.md,
-docs/user-stories.md, docs/build-2.md and everything in src/domain/ before you write
+docs/course-history/user-stories.md, docs/course-history/build-2.md and everything in src/domain/ before you write
 anything.
 
 Add the following. Do not change what already works.
@@ -121,7 +121,7 @@ Add the following. Do not change what already works.
    - searchEvents(summaries, criteria, sortBy) = filter, then sort.
 
 4. Tests using node:test and node:assert/strict, in test/. One test for every
-   acceptance criterion for S02, S03, S05 and S06 in docs/build-2.md, and
+   acceptance criterion for S02, S03, S05 and S06 in docs/course-history/build-2.md, and
    one for each S04 criterion about publishing that our class wrote.
    Include: the original list is unchanged after sorting and filtering, the
    sort is stable, an empty list, and every error code.

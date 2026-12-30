@@ -46,7 +46,6 @@ signupForm.addEventListener('submit', (event) => {
   submitAuth(signupForm, signupMessage, signup, {
     email: form.get('email'),
     password: form.get('password'),
-    role: form.get('role'),
   });
 });
 

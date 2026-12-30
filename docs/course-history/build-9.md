@@ -48,14 +48,14 @@ Build 9 adds the automated workflow. The criteria are in the second bullet below
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-9.md and everything in src/, public/ and test/.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-9.md and everything in src/, public/ and test/.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ```text
 We are building Build 9 of the Event Ticketing capstone, in plain JavaScript
 (ES modules, Node 22.13 or newer, no outside packages). Read README.md,
-docs/user-stories.md, docs/build-9.md and everything in src/, public/ and
+docs/course-history/user-stories.md, docs/course-history/build-9.md and everything in src/, public/ and
 test/ before you write anything.
 
 1. src/lib/ticketToken.js: sign and verify a ticket token with HMAC-SHA256 from

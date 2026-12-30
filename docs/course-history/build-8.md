@@ -62,14 +62,14 @@
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-8.md, docs/debugging-exercise.md (when your instructor gives it to you) and everything in src/ and test/.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-8.md, docs/debugging-exercise.md (when your instructor gives it to you) and everything in src/ and test/.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ```text
 We are building Build 8 of the Event Ticketing capstone, in plain JavaScript
 (ES modules, Node 22.13 or newer, no outside packages). Read README.md,
-docs/user-stories.md, docs/build-8.md and everything in src/ and test/ before
+docs/course-history/user-stories.md, docs/course-history/build-8.md and everything in src/ and test/ before
 you write anything.
 
 1. src/lib/clock.js: a clock that the code asks for the time, so tests can

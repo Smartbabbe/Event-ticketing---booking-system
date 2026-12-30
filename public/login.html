@@ -33,7 +33,7 @@
 
       <section class="account-card">
         <p class="eyebrow">New to Gather?</p>
-        <h2>Create an account</h2>
+        <h2>Create an attendee account</h2>
         <form id="signup-form" class="account-form">
           <div class="filter-field">
             <label for="signup-email">Email</label>
@@ -42,14 +42,6 @@
           <div class="filter-field">
             <label for="signup-password">Password (at least 8 characters)</label>
             <input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
-          </div>
-          <div class="filter-field">
-            <label for="signup-role">Account type</label>
-            <select id="signup-role" name="role">
-              <option value="attendee">Attendee</option>
-              <option value="organizer">Organizer</option>
-              <option value="staff">Staff</option>
-            </select>
           </div>
           <button class="button button-primary" type="submit">Create account</button>
           <p id="signup-message" class="message" role="status" aria-live="polite"></p>
