@@ -30,12 +30,13 @@ const store = createStore();
 
 step(1, 'An organizer creates an event with one tier of 3 seats');
 const event = createEvent(store, {
-  name: 'Lagos Tech Night',
+  title: 'Lagos Tech Night',
+  city: 'Lagos',
   venue: 'Landmark Centre',
   startsAt: '2027-03-20T18:00:00Z',
 });
 const tier = addTier(store, event.id, { name: 'Regular', priceCents: 250000, capacity: 3 });
-console.log(`   ${event.name} · ${tier.name} · ${money(tier.priceCents)} each · ${seatsLeft(tier)} seats`);
+console.log(`   ${event.title} · ${tier.name} · ${money(tier.priceCents)} each · ${seatsLeft(tier)} seats`);
 
 step(2, 'Ada books 2 seats');
 const ada = bookTickets(store, { tierId: tier.id, attendee: 'Ada', quantity: 2 });

@@ -195,7 +195,11 @@ async function loadTickets() {
   } catch (error) {
     message.textContent = error.message || 'Your tickets could not be loaded.';
     if (error.code === 'UNAUTHENTICATED') {
-      ticketList.append(el('a', { className: 'text-link', href: '/login.html' }, 'Sign in to view your tickets'));
+      ticketList.append(el(
+        'a',
+        { className: 'text-link', href: '/login.html' },
+        'Register or sign in to view your tickets',
+      ));
     }
   }
 }
@@ -203,9 +207,13 @@ async function loadTickets() {
 renderSessionNav();
 const session = getSession();
 if (!session) {
-  message.textContent = 'Sign in to view your tickets.';
-  offerMessage.textContent = 'Sign in to view waitlist offers.';
-  ticketList.append(el('a', { className: 'text-link', href: '/login.html' }, 'Sign in'));
+  message.textContent = 'Register or sign in to view your tickets.';
+  offerMessage.textContent = 'Register or sign in to view waitlist offers.';
+  ticketList.append(el(
+    'a',
+    { className: 'text-link', href: '/login.html' },
+    'Register or sign in',
+  ));
 } else if (session.user.role !== 'attendee') {
   message.textContent = 'My tickets are available to attendee accounts.';
   offerMessage.textContent = 'Waitlist offers are available to attendee accounts.';
