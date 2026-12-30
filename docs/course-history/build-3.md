@@ -17,14 +17,14 @@ No new stories. The booking state machine you design here is what S07, S09 and S
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-3.md and src/domain/.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-3.md and src/domain/.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ```text
 We are building Build 3 of the Event Ticketing capstone, in plain JavaScript
 (ES modules, Node 22.13 or newer, no outside packages). Read README.md,
-docs/user-stories.md, docs/build-3.md and everything in src/domain/ before you
+docs/course-history/user-stories.md, docs/course-history/build-3.md and everything in src/domain/ before you
 write anything. Do not change what already works.
 
 1. docs/architecture.md with three Mermaid diagrams: the layers (routes call

@@ -24,16 +24,16 @@
 
 ## AI prompt
 
-Give your AI tool these files first: README.md, docs/user-stories.md, docs/build-5.md and everything in src/.
+Give your AI tool these files first: README.md, docs/course-history/user-stories.md, docs/course-history/build-5.md and everything in src/.
 
-Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/ai-log.md`.
+Then paste the prompt below. When it answers, do not trust it yet: read the code, run the checks in "Done when", and write what was wrong in `docs/course-history/ai-log.md`.
 
 ### Prompt 1: move to SQLite and reproduce the problem
 
 ```text
 We are building Build 5 of the Event Ticketing capstone, in plain JavaScript
 (ES modules, Node 22.13 or newer, no outside packages). Read README.md,
-docs/user-stories.md, docs/build-5.md and everything in src/ before you write
+docs/course-history/user-stories.md, docs/course-history/build-5.md and everything in src/ before you write
 anything.
 
 1. src/db/schema.sql and src/db/connection.js using node:sqlite. Tables for
