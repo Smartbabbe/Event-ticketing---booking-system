@@ -59,12 +59,14 @@ attached at `/data`.
 
 ## 5. Provision organizer or staff access privately
 
-Public signup only creates attendee accounts. To create an organizer or staff
-account for a demo, use Railway's interactive shell/SSH for the running service
-and run:
+Public signup only creates attendee accounts. account for a demo, connect to the running service with Railway SSH and run the
+provisioning script from `/app`. If `npm` and `node` are not on the shell's
+`PATH`, first confirm that `/proc/1/exe` points to the running Node executable,
+then invoke the script through it:
 
 ```sh
-npm run provision-user
+ls -l /proc/1/exe
+/proc/1/exe scripts/provision-user.js
 ```
 
 The command prompts for the email and role, then masks password entry. It must
