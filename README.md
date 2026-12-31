@@ -2,7 +2,7 @@
 
 Gather is a full-stack event-ticketing application for organizers, attendees, and event staff built to make event discovery, ticket reservations, and check-in management more reliable.
 
-https://gather-eventticketingsystem-production.up.railway.app/ - [Source code](https://github.com/Smartbabbe/Gather-Event_ticket_booking_system)
+Live link - https://gather-eventticketingsystem-production.up.railway.app/ · [Source code](https://github.com/Smartbabbe/Gather-Event_ticket_booking_system)
 
 
 The project focuses on the tricky parts of ticketing: preventing overselling during concurrent bookings, applying consistent refund rules, managing expiring holds and waitlist offers, and accepting each signed ticket only once. Payments are simulated; no real money is processed.
