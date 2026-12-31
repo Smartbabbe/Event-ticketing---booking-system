@@ -1,6 +1,8 @@
 # Gather — Event Ticketing
 
-Gather is a full-stack event-ticketing application for organizers, attendees, and event staff. Organizers publish events and ticket tiers; attendees browse events, book and cancel tickets, and join waitlists; staff validate tickets at check-in.
+Gather is a full-stack event-ticketing application for organizers, attendees, and event staff built to make event discovery, ticket reservations, and check-in management more reliable.
+
+# [Live link](https://gather-eventticketingsystem-production.up.railway.app/) [Source code](https://github.com/Smartbabbe/Gather-Event_ticket_booking_system)
 
 ## The live link can be viewed - https://gather-eventticketingsystem-production.up.railway.app/
 
